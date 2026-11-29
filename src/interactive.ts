@@ -9,6 +9,7 @@ import {
   type CreateAgentSessionRuntimeFactory,
 } from "@earendil-works/pi-coding-agent";
 import { reportDiagnostics } from "./diagnostics";
+import { finalizeModelAuth } from "./finalize-model-auth";
 import { resolveRequestedModel } from "./model";
 import { findTscircuitSkill } from "./paths";
 import { createAuthStorage, createResourceLoaderOptions, createSessionOptionOverrides } from "./pi-sdk-options";
@@ -29,6 +30,7 @@ export async function runInteractive(args: string[]): Promise<void> {
   const modelRegistry = ModelRegistry.create(authStorage);
   registerTscircuitAiGatewayProvider(modelRegistry, sessionManager.getSessionId());
   const model = resolveRequestedModel(modelRegistry, parsed.provider, resolveDefaultModelArg(parsed.model));
+  finalizeModelAuth(authStorage, { parsed, resolvedProvider: model?.provider });
   const settingsManager = SettingsManager.create(cwd, agentDir);
 
   const createRuntime: CreateAgentSessionRuntimeFactory = async ({ cwd, sessionManager, sessionStartEvent }) => {

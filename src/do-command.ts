@@ -12,6 +12,7 @@ import {
   type AgentSessionEvent,
 } from "@earendil-works/pi-coding-agent";
 import { reportDiagnostics } from "./diagnostics";
+import { finalizeModelAuth } from "./finalize-model-auth";
 import { resolveRequestedModel } from "./model";
 import { OPENAI_DEFAULT_MODEL_REF } from "./openai-auth";
 import { findTscircuitSkill } from "./paths";
@@ -167,6 +168,7 @@ export async function runAgentPrompt(options: AgentPromptOptions): Promise<Agent
   const sessionManager = SessionManager.inMemory(cwd);
   registerTscircuitAiGatewayProvider(modelRegistry, sessionManager.getSessionId());
   const model = resolveRequestedModel(modelRegistry, parsed.provider, resolveDefaultModelArg(parsed.model));
+  finalizeModelAuth(authStorage, { parsed, resolvedProvider: model?.provider });
   const settingsManager = SettingsManager.create(cwd, agentDir);
   const loader = new DefaultResourceLoader({
     cwd,

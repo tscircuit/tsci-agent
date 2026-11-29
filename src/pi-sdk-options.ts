@@ -14,15 +14,12 @@ export function resolveRuntimeApiKeyProvider(parsed: Args): string {
 
 export function createAuthStorage(parsed: Args): AuthStorage {
   const authStorage = AuthStorage.create();
-  if (parsed.apiKey) {
-    authStorage.setRuntimeApiKey(resolveRuntimeApiKeyProvider(parsed), parsed.apiKey);
-  }
-
   const token = getTscircuitSessionToken();
   if (token) {
     authStorage.setRuntimeApiKey(TSCIRCUIT_AI_GATEWAY_PROVIDER, token);
-  } else if (resolveRuntimeApiKeyProvider(parsed) === TSCIRCUIT_AI_GATEWAY_PROVIDER && !parsed.apiKey) {
-    throw new Error(TSCI_LOGIN_MESSAGE);
+  }
+  if (parsed.apiKey) {
+    authStorage.setRuntimeApiKey(resolveRuntimeApiKeyProvider(parsed), parsed.apiKey);
   }
 
   return authStorage;

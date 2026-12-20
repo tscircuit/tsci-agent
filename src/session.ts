@@ -29,13 +29,21 @@ async function listSessionFiles(dir: string): Promise<string[] | undefined> {
   }
 }
 
+function extractSessionIdFromFileName(file: string): string | undefined {
+  if (!file.endsWith(".jsonl")) return undefined;
+  const underscoreIndex = file.indexOf("_");
+  if (underscoreIndex < 0) return undefined;
+  return file.slice(underscoreIndex + 1, -".jsonl".length);
+}
+
 function findFileBySessionId(files: string[], sessionId: string): string | undefined {
-  const suffix = `_${sessionId}.jsonl`;
-  return files.find((file) => file.endsWith(suffix));
+  if (!sessionId) return undefined;
+  return files.find((file) => extractSessionIdFromFileName(file) === sessionId);
 }
 
 function findFileBySessionPrefix(files: string[], prefix: string): string | undefined {
-  return findFileBySessionId(files, prefix) ?? files.find((file) => file.includes(`_${prefix}`));
+  if (!prefix) return undefined;
+  return findFileBySessionId(files, prefix) ?? files.find((file) => extractSessionIdFromFileName(file)?.startsWith(prefix));
 }
 
 export async function findLocalSessionFileById(
@@ -115,6 +123,9 @@ export async function resolveSessionPath(
   sessionDir?: string,
   cachedFiles?: string[],
 ): Promise<ResolvedSession> {
+  if (!sessionArg.trim()) {
+    return { type: "not_found", arg: sessionArg };
+  }
   if (sessionArg.includes("/") || sessionArg.includes("\\") || sessionArg.endsWith(".jsonl")) {
     return { type: "path", path: resolve(cwd, sessionArg) };
   }
@@ -139,7 +150,8 @@ export function promptConfirm(message: string): Promise<boolean> {
     const rl = createInterface({ input: process.stdin, output: process.stdout });
     rl.question(`${message} [y/N] `, (answer) => {
       rl.close();
-      resolvePrompt(answer.toLowerCase() === "y" || answer.toLowerCase() === "yes");
+      const normalized = answer.trim().toLowerCase();
+      resolvePrompt(normalized === "y" || normalized === "yes");
     });
   });
 }

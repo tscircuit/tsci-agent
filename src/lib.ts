@@ -1,5 +1,5 @@
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { dirname, isAbsolute, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AgentSessionEvent } from "@earendil-works/pi-coding-agent";
 
@@ -46,7 +46,13 @@ function ensurePiPackageDir(): void {
 }
 
 function pathInSandbox(sandboxDir: string, path = "."): string {
-  return resolve(sandboxDir, path);
+  const root = resolve(sandboxDir);
+  const target = resolve(root, path);
+  const rel = relative(root, target);
+  if (rel.startsWith("..") || isAbsolute(rel)) {
+    throw new Error(`Path "${path}" resolves outside the sandbox workspace`);
+  }
+  return target;
 }
 
 function createSandboxFiles(sandboxDir: string): SandboxFiles {

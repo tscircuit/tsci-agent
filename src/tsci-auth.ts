@@ -21,7 +21,8 @@ function getDefaultTscircuitConfigPath(): string {
 }
 
 function getTscircuitConfigPath(): string {
-  if (process.env.TSCIRCUIT_CONFIG_DIR) return join(process.env.TSCIRCUIT_CONFIG_DIR, "config.json");
+  const customDir = process.env.TSCIRCUIT_CONFIG_DIR?.trim();
+  if (customDir) return join(customDir, "config.json");
   return getDefaultTscircuitConfigPath();
 }
 

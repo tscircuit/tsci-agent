@@ -39,5 +39,6 @@ export function registerTscircuitAiGatewayProvider(modelRegistry: ModelRegistry,
 }
 
 export function resolveDefaultModelArg(modelArg: string | undefined): string {
-  return modelArg ?? TSCIRCUIT_AI_GATEWAY_MODEL_REF;
+  const trimmed = modelArg?.trim();
+  return trimmed ? trimmed : TSCIRCUIT_AI_GATEWAY_MODEL_REF;
 }
